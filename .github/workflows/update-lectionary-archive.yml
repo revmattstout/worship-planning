@@ -35,6 +35,15 @@ jobs:
       - name: Export static data for GitHub Pages
         run: python lectionary_archive/export_static.py
 
+      - name: Check database is under GitHub's 100 MB file limit
+        run: |
+          size=$(stat -c %s lectionary_archive/data/lectionary.db)
+          echo "lectionary.db is $((size / 1024 / 1024)) MB"
+          if [ "$size" -gt 95000000 ]; then
+            echo "::error::lectionary.db is over 95 MB. GitHub rejects files over 100 MB, so this run will not push. The database needs trimming."
+            exit 1
+          fi
+
       - name: Commit and push if anything changed
         run: |
           git config user.name "github-actions[bot]"

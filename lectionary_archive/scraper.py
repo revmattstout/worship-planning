@@ -254,7 +254,8 @@ def store_page(conn, week_id, page):
         ON CONFLICT(url) DO UPDATE SET
             title = excluded.title, body_html = excluded.body_html, body_text = excluded.body_text
         """,
-        (week_id, page["page_type"], page["title"], page["url"], page["body_html"], page["body_text"]),
+        # body_html is no longer stored (see db.compact); only body_text is used.
+        (week_id, page["page_type"], page["title"], page["url"], None, page["body_text"]),
     )
 
 
@@ -302,6 +303,8 @@ def crawl(start_year, end_year, delay, refresh, db_path):
 
     print("Rebuilding search index...")
     db.rebuild_search_index(conn)
+    print("Compacting database...")
+    db.compact(conn)
     print("Done.")
 
 

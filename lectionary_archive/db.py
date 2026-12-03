@@ -87,3 +87,16 @@ def rebuild_search_index(conn):
         rows,
     )
     conn.commit()
+
+
+def compact(conn):
+    """Drop stored page HTML and reclaim the space.
+
+    Nothing reads body_html (search, the web app and the static export all use
+    body_text), and it was over half the file. GitHub rejects any file over
+    100 MB, so keeping the database small is what lets the weekly workflow
+    push its update. Safe to re-run any time.
+    """
+    conn.execute("UPDATE pages SET body_html = NULL WHERE body_html IS NOT NULL")
+    conn.commit()
+    conn.execute("VACUUM")
